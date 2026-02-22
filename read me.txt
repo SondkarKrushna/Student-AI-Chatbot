@@ -1,0 +1,122 @@
+Student AI Assistant (Chatbot)
+
+An AI-powered student assistant built with FastAPI (backend) and HTML/CSS/JS (frontend).
+It helps students with academic Q&A, quizzes, flashcards, learning paths, and career/campus guidance using free Hugging Face AI models.
+
+
+(Add a screenshot of your app here)
+
+✨ Features
+
+✅ Q & A / Quick Answers – Ask academic, career, or campus-related questions.
+✅ Exam Prep & Practice – Auto-generate quizzes for selected subjects.
+✅ Quiz Evaluation – Get ✅/❌ per question + score + feedback.
+✅ Flashcards – Create flashcards for any subject.
+✅ Learning Path – Step-by-step study roadmap.
+✅ Multi-Category Chatbot – Modes for:
+
+Academics
+
+Campus / Admin
+
+Career Tools
+
+Peer & Wellbeing
+
+🛠️ Tech Stack
+
+Backend: Python, FastAPI, Uvicorn
+
+Frontend: HTML, CSS, Vanilla JS
+
+AI Model: Hugging Face (Flan-T5-base) via Inference API
+
+Deployment: Render (backend), GitHub Pages / Netlify / Vercel (frontend)
+
+📂 Project Structure
+student-assistant/
+│
+├── backend/
+│   ├── main.py             # FastAPI app
+│   ├── requirements.txt    # Python dependencies
+│
+├── frontend/
+│   ├── index.html          # Chatbot UI
+│   ├── style.css           # Styles (optional)
+│   └── script.js           # Frontend logic (optional)
+│
+└── README.md
+
+🚀 Getting Started
+1. Clone the repo
+git clone https://github.com/YOUR_USERNAME/student-assistant.git
+cd student-assistant
+
+2. Run Backend
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+
+
+Backend runs at: 👉 http://localhost:8000
+Interactive docs: 👉 http://localhost:8000/docs
+
+3. Open Frontend
+
+Open frontend/index.html in your browser.
+
+Ask questions, generate quizzes, flashcards, and more!
+
+🌐 Deployment
+Deploy Backend (FastAPI)
+
+Option 1: Render
+ (Free)
+
+Option 2: Railway
+ (Free)
+
+Option 3: Hugging Face Spaces
+ (Free)
+
+Start command for Render/Railway:
+
+uvicorn main:app --host 0.0.0.0 --port 10000
+
+Deploy Frontend
+
+Option 1: GitHub Pages
+
+Option 2: Netlify
+
+Option 3: Vercel
+
+Update all fetch("http://localhost:8000/...") in index.html → your deployed backend URL (e.g., https://student-assistant.onrender.com/...).
+
+🎯 Use Cases
+
+📘 Students preparing for exams
+
+📝 Quick subject revision with flashcards
+
+🛤️ Personalized learning paths
+
+🎓 Career and campus-related guidance
+
+🤝 Wellbeing and peer support
+
+❤️ Contributing
+
+Fork the repo
+
+Create your feature branch (git checkout -b feature/new-feature)
+
+Commit changes (git commit -m 'Add new feature')
+
+Push to branch (git push origin feature/new-feature)
+
+Open a Pull Request
+
+📜 License
+
+MIT License © 2025 [Sohel Tadvi ]

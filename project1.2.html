@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student AI Assistant</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa6bf;--accent:#6ee7b7}
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    body{margin:0;background:linear-gradient(180deg,#071021 0%, #081526 100%);color:#e6eef8}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:20px}
+    .subtitle{color:var(--muted);font-size:13px}
+    .card{background:rgba(255,255,255,0.02);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:16px}
+    .sidebar{min-height:480px}
+    .nav{display:flex;flex-direction:column;gap:8px}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px;color:var(--muted);text-align:left;cursor:pointer}
+    .btn.active{border-color:var(--accent);color:var(--accent);box-shadow:0 6px 18px rgba(110,231,183,0.06)}
+    .main{display:flex;flex-direction:column;gap:12px}
+    .chat-window{height:340px;overflow:auto;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.0));}
+    .message{margin:8px 0;display:flex;gap:10px}
+    .message.user{justify-content:flex-end}
+    .bubble{max-width:72%;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);color:#dbeafe}
+    .bubble.user{background:linear-gradient(90deg,#0ea5a2,#3b82f6);color:#021124}
+    input[type=text]{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    button.primary{background:var(--accent);border:none;padding:10px 14px;border-radius:8px;color:#052018;cursor:pointer}
+    .tools{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:6px 10px;border-radius:20px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    select{width:100%;padding:8px;border-radius:8px;background:#0b1220;color:#e6eef8;border:1px solid rgba(255,255,255,0.1);margin-top:6px}
+    @media (max-width:880px){.grid{grid-template-columns:1fr;}.sidebar{order:2}}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .small{font-size:13px;color:var(--muted)}
+    .correct{color:#6ee7b7;font-weight:bold}
+    .incorrect{color:#f87171;font-weight:bold}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="card" style="display:flex;align-items:center;padding:10px 14px;gap:12px">
+        <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#6ee7b7,#60a5fa);"></div>
+        <div>
+          <h1>Student AI Assistant</h1>
+          <div class="subtitle">Academic help • Exam prep • Career & wellbeing</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <aside class="sidebar card">
+        <h3 style="margin-top:0">Features</h3>
+        <div class="nav" id="feature-nav">
+          <button class="btn active" data-feature="qa">Q &amp; A / Quick Answers</button>
+          <button class="btn" data-feature="study">Exam Prep & Practice</button>
+          <button class="btn" data-feature="admin">Campus / Admin</button>
+          <button class="btn" data-feature="career">Career Tools</button>
+          <button class="btn" data-feature="social">Peer & Wellbeing</button>
+        </div>
+
+        <hr style="border:none;height:1px;background:rgba(255,255,255,0.02);margin:12px 0">
+        
+        <h4 style="margin:0 0 8px 0">Select Subject</h4>
+        <select id="subject-select">
+          <option>Cloud Computing</option>
+          <option>Data Structures</option>
+          <option>Web Development</option>
+          <option>Artificial Intelligence / Machine Learning</option>
+          <option>Database Management Systems</option>
+          <option>Full Stack Development</option>
+          <option>NoSQL Databases</option>
+          <option>Cybersecurity</option>
+          <option>Software Engineering</option>
+        </select>
+
+        <hr style="border:none;height:1px;background:rgba(255,255,255,0.02);margin:12px 0">
+
+        <h4 style="margin:0 0 8px 0">Quick actions</h4>
+        <div class="tools">
+          <div class="chip" data-action="generate-quiz">Generate quiz</div>
+          <div class="chip" data-action="make-flashcards">Make flashcards</div>
+          <div class="chip" data-action="suggest-path">Suggest learning path</div>
+        </div>
+
+        <hr style="border:none;height:1px;background:rgba(255,255,255,0.02);margin:12px 0">
+        <h4 style="margin:0 0 8px 0">Progress</h4>
+        <div id="progress-box" class="small">Quizzes completed: 0</div>
+      </aside>
+
+      <main class="main card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong id="current-feature">Q &amp; A / Quick Answers</strong>
+              <div class="small">Type a question or use quick action chips.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-window" id="chat-window" aria-live="polite"></div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="user-input" type="text" placeholder="Ask a question like: 'Explain cloud service models'" />
+          <button class="primary" id="send-btn">Ask</button>
+        </div>
+
+        <div id="output-area"></div>
+      </main>
+    </div>
+
+    <footer>
+      <div class="small">Powered by SYMCA AI Assistant — connected to backend.</div>
+    </footer>
+  </div>
+
+  <script>
+    const featureBtns = document.querySelectorAll('.btn');
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+    const outputArea = document.getElementById('output-area');
+    const subjectSelect = document.getElementById('subject-select');
+    const currentFeatureEl = document.getElementById('current-feature');
+
+    let currentFeature = 'qa';
+    let quizActive = false;
+    let progress = { quizzesCompleted: 0 };
+
+    // Switch feature
+    featureBtns.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        featureBtns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFeature = btn.dataset.feature;
+        currentFeatureEl.textContent = btn.textContent;
+        chat("Switched to " + btn.textContent, "system");
+      });
+    });
+
+    function chat(text, who='bot'){
+      const msg = document.createElement('div');
+      msg.className = 'message';
+      if(who==='user') msg.classList.add('user');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble' + (who==='user'? ' user':'');
+      bubble.textContent = text;
+      msg.appendChild(bubble);
+      chatWindow.appendChild(msg);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    async function backendCall(url, payload){
+      try {
+        const res = await fetch("http://localhost:8000"+url, {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch {
+        return {error: "Backend not reachable"};
+      }
+    }
+
+    sendBtn.addEventListener('click', ()=>askQuestion());
+    userInput.addEventListener('keydown', (e)=>{if(e.key==='Enter') askQuestion();});
+
+    async function askQuestion(){
+      const q = userInput.value.trim();
+      if(!q) return;
+      chat(q,"user");
+      userInput.value="";
+      let contextQ = q;
+      if(currentFeature==="admin") contextQ = "Campus: " + q;
+      if(currentFeature==="career") contextQ = "Career: " + q;
+      if(currentFeature==="social") contextQ = "Wellbeing: " + q;
+      const data = await backendCall("/ask", {question: contextQ});
+      chat(data.answer || data.error,"bot");
+    }
+
+    // Quick actions
+    document.querySelectorAll('.chip').forEach(chip=>{
+      chip.addEventListener('click',()=>{
+        const subject = subjectSelect.value;
+        if(chip.dataset.action==="generate-quiz") generateQuiz(subject);
+        if(chip.dataset.action==="make-flashcards") generateFlashcards(subject);
+        if(chip.dataset.action==="suggest-path") generatePath(subject);
+      });
+    });
+
+    async function generateQuiz(subject){
+      quizActive = true;
+      chat("Generating quiz for " + subject,"system");
+      const data = await backendCall("/generate-quiz",{subject,num_questions:5});
+      if(data.quiz){
+        // Show quiz form
+        const questions = data.quiz.split("\n").filter(q=>q.trim());
+        outputArea.innerHTML = `
+          <div class='card' style='padding:12px'>
+            <strong>Quiz — ${subject}</strong>
+            <form id="quiz-form">
+              ${questions.map((q,i)=>`
+                <div style="margin:10px 0">
+                  <label><strong>${q}</strong></label><br>
+                  <textarea name="answer${i}" rows="2" style="width:100%;margin-top:6px"></textarea>
+                </div>`).join('')}
+              <button type="submit" style="margin-top:10px;padding:8px 12px;border:none;border-radius:6px;background:var(--accent);color:#052018;cursor:pointer">
+                Submit Answers
+              </button>
+            </form>
+          </div>`;
+        
+        document.getElementById("quiz-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const answers = {};
+          questions.forEach((q,i)=>{
+            answers[`Q${i+1}`] = e.target[`answer${i}`].value;
+          });
+          chat("Submitting your answers...","system");
+          const res = await backendCall("/check-quiz",{answers});
+          if(res.results){
+            let html = `<div class='card' style='padding:12px'>
+              <strong>Quiz Results</strong><ul style="margin-top:8px">`;
+            for(const [q, info] of Object.entries(res.results)){
+              const correct = info.correct ? `<span class="correct">✅ Correct</span>` : `<span class="incorrect">❌ Incorrect</span>`;
+              html += `<li><b>${q}</b>: ${correct}<br><span class="small">${info.feedback}</span></li>`;
+            }
+            html += `</ul><p><b>Score: ${res.score}</b></p></div>`;
+            outputArea.innerHTML = html;
+            chat("Quiz evaluated! Check results below 👇","bot");
+          } else {
+            chat("Could not evaluate answers.","bot");
+          }
+          progress.quizzesCompleted++;
+          document.getElementById('progress-box').textContent = `Quizzes completed: ${progress.quizzesCompleted}`;
+          quizActive = false;
+        });
+      } else {
+        chat("Error generating quiz","bot");
+        quizActive = false;
+      }
+    }
+
+    async function generateFlashcards(subject){
+      chat("Making flashcards for " + subject,"system");
+      const data = await backendCall("/flashcards",{subject, num:4});
+      outputArea.innerHTML = `<div class='card'><strong>Flashcards — ${subject}</strong><ul>${(data.cards||[]).map(c=>"<li><b>"+c.term+"</b>: "+c.definition+"</li>").join("")}</ul></div>`;
+      chat("Flashcards ready 👇","bot");
+    }
+
+    async function generatePath(subject){
+      chat("Suggesting learning path for " + subject,"system");
+      const data = await backendCall("/path",{subject});
+      outputArea.innerHTML = `<div class='card'><strong>Path — ${subject}</strong><ol>${(data.steps||[]).map(s=>"<li>"+s+"</li>").join("")}</ol></div>`;
+      chat("Here’s your learning path 👇","bot");
+    }
+
+    chat("Hello! Select a subject and try asking a question or use quick actions.","bot");
+  </script>
+</body>
+</html>
